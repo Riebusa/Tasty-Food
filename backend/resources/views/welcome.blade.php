@@ -3,8 +3,11 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Review makanan yang ada di Kota Bandung, mulai dari makanan tradisional hingga makanan modern. Temukan rekomendasi tempat makan terbaik di Bandung dengan ulasan jujur dan foto-foto menarik.">
+        <meta name="keywords" content="Makanan modern, Makanan tradisional, Kuliner Bandung, Review makanan, Makanan khas Bandung">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <!-- <title>{{ config('app.name', 'Laravel') }}</title> -->
+        <title>Daftar Makanan Terlengkap di Bandung</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
