@@ -21,7 +21,7 @@
         </div>
 
         <img src="{{ Pengaturan::gambar('home_hero_gambar') }}" alt="Hidangan Tasty Food"
-             class="mx-auto mb-10 w-72 md:absolute md:-right-24 md:-top-20 md:mb-0 md:w-[46rem] md:max-w-none">
+             class="animate-float mx-auto mb-10 w-72 md:absolute md:-right-24 md:-top-20 md:mb-0 md:w-[46rem] md:max-w-none">
     </section>
 
     {{-- ===== TENTANG KAMI ===== --}}
@@ -41,9 +41,9 @@
 
             <div class="container-site relative grid gap-x-6 gap-y-24 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($fitur as $item)
-                    <div class="mt-20 rounded-xl bg-white px-6 pb-10 text-center shadow-lg">
+                    <div class="group mt-20 rounded-xl bg-white px-6 pb-10 text-center shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
                         <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}"
-                             class="-mt-20 mx-auto size-40 rounded-full object-cover">
+                             class="-mt-20 mx-auto size-40 rounded-full object-cover transition duration-500 group-hover:rotate-6 group-hover:scale-110">
                         <h3 class="mt-6 font-heading text-2xl font-bold uppercase">{{ $item->judul }}</h3>
                         <p class="mt-4 text-sm leading-6">{{ $item->deskripsi }}</p>
                     </div>
@@ -60,16 +60,20 @@
 
                 <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
                     {{-- berita besar --}}
-                    <article class="flex flex-col overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5 sm:col-span-2 lg:row-span-2">
-                        <a href="{{ route('berita.show', $utama->slug) }}">
-                            <img src="{{ $utama->gambar_url }}" alt="{{ $utama->judul }}" class="h-64 w-full object-cover lg:h-[420px]">
+                    <article class="group flex flex-col overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl sm:col-span-2 lg:row-span-2">
+                        <a href="{{ route('berita.show', $utama->slug) }}" class="block overflow-hidden">
+                            <img src="{{ $utama->gambar_url }}" alt="{{ $utama->judul }}"
+                                 class="h-64 w-full object-cover transition duration-500 group-hover:scale-105 lg:h-[420px]">
                         </a>
                         <div class="flex flex-1 flex-col p-6">
                             <h3 class="font-heading text-xl font-bold uppercase">{{ $utama->judul }}</h3>
                             <p class="mt-4 line-clamp-5 text-sm leading-6">{{ $utama->ringkasan }}</p>
                             <div class="mt-auto flex items-center justify-between pt-8 text-sm">
-                                <a href="{{ route('berita.show', $utama->slug) }}" class="text-brand-accent hover:underline">Baca selengkapnya</a>
-                                <x-heroicon-s-ellipsis-horizontal class="size-5 text-neutral-400" />
+                                <a href="{{ route('berita.show', $utama->slug) }}" class="text-brand-accent underline-offset-4 hover:underline">
+                                    Baca selengkapnya
+                                    <span aria-hidden="true" class="inline-block transition duration-300 group-hover:translate-x-1">&rarr;</span>
+                                </a>
+                                <x-share-menu :url="route('berita.show', $utama->slug)" :title="$utama->judul" />
                             </div>
                         </div>
                     </article>
