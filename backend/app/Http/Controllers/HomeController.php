@@ -10,7 +10,8 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
-        $fitur = FiturCard::orderBy('urutan')->take(4)->get();
+        // Menu: semua data, tanpa batas jumlah
+        $fitur = FiturCard::orderBy('urutan')->orderBy('id')->get();
 
         // Berita besar: yang ditandai utama, atau berita terbaru jika belum ada yang ditandai
         $utama = Berita::terbit()->where('is_utama', true)->latest('diterbitkan_pada')->first()

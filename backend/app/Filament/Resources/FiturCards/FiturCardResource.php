@@ -13,20 +13,25 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class FiturCardResource extends Resource
 {
     protected static ?string $model = FiturCard::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-squares-2x2';
 
     protected static ?string $recordTitleAttribute = 'judul';
 
-    protected static ?string $modelLabel = 'Kartu Fitur';
+    protected static ?string $modelLabel = 'Menu';
     
-    protected static ?string $pluralModelLabel = 'Kartu Fitur (Home)';
+    protected static ?string $pluralModelLabel = 'Menu';
     
     protected static ?int $navigationSort = 3;
+
+    protected static string | UnitEnum | null $navigationGroup = 'Konten';
+
+    protected static ?string $navigationLabel = 'Kartu Menu';
 
     public static function form(Schema $schema): Schema
     {

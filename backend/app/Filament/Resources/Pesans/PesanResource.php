@@ -11,6 +11,7 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class PesanResource extends Resource
 {
@@ -25,6 +26,8 @@ class PesanResource extends Resource
     protected static ?string $recordTitleAttribute = 'subject';
 
     protected static ?int $navigationSort = 4;
+
+    protected static string | UnitEnum | null $navigationGroup = 'Komunikasi';
 
     public static function canCreate(): bool
     {

@@ -16,7 +16,7 @@ class FiturCardsTable
         return $table
             ->columns([
                 ImageColumn::make('gambar')->label('Gambar')->disk('public')->circular(),
-                TextColumn::make('judul')->label('Judul')->searchable(),
+                TextColumn::make('judul')->label('Nama menu')->searchable(),
                 TextColumn::make('deskripsi')->label('Deskripsi')->limit(60),
                 TextColumn::make('urutan')->label('Urutan')->sortable(),
             ])
@@ -29,6 +29,9 @@ class FiturCardsTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->emptyStateHeading('Belum ada menu')
+            ->emptyStateDescription('Klik tombol "Tambah" di kanan atas untuk membuat menu pertama.')
+            ->emptyStateIcon('heroicon-o-squares-2x2');
     }
 }

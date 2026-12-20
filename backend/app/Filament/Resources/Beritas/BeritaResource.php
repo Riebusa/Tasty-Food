@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class BeritaResource extends Resource
 {
@@ -27,6 +28,8 @@ class BeritaResource extends Resource
     protected static ?string $pluralModelLabel = 'Berita';
     
     protected static ?int $navigationSort = 1;
+
+    protected static string | UnitEnum | null $navigationGroup = 'Konten';
 
     public static function form(Schema $schema): Schema
     {

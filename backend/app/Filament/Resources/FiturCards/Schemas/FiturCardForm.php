@@ -13,14 +13,27 @@ class FiturCardForm
     {
         return $schema
             ->components([
-                TextInput::make('judul')->label('Judul')->required()->maxLength(255),
+                TextInput::make('judul')
+                    ->label('Nama menu')
+                    ->required()
+                    ->maxLength(255),
 
-                TextInput::make('urutan')->label('Urutan')->numeric()->default(0)->minValue(0),
+                TextInput::make('urutan')
+                    ->label('Urutan')
+                    ->helperText('Angka kecil tampil lebih dulu di deretan menu.')
+                    ->numeric()
+                    ->default(0)
+                    ->minValue(0),
 
-                Textarea::make('deskripsi')->label('Deskripsi')->required()->rows(4)->columnSpanFull(),
+                Textarea::make('deskripsi')
+                    ->label('Deskripsi')
+                    ->required()
+                    ->rows(4)
+                    ->columnSpanFull(),
 
                 FileUpload::make('gambar')
-                    ->label('Gambar piring (disarankan PNG transparan, persegi)')
+                    ->label('Gambar menu (disarankan PNG transparan, persegi)')
+                    ->helperText('Menu bisa ditambah sebanyak mungkin. Di halaman Home tampil sebagai deretan yang bisa digeser ke samping.')
                     ->image()
                     ->disk('public')
                     ->directory('fitur')

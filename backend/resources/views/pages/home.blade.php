@@ -33,21 +33,36 @@
         </div>
     </section>
 
-    {{-- ===== 4 KARTU FITUR ===== --}}
+    {{-- ===== MENU (bisa digeser ke samping) ===== --}}
     @if ($fitur->isNotEmpty())
         <section class="relative bg-brand-black bg-cover bg-center py-20"
                  style="background-image: url('{{ Pengaturan::heroBg() }}')">
             <div class="absolute inset-0 bg-black/50"></div>
 
-            <div class="container-site relative grid gap-x-6 gap-y-24 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($fitur as $item)
-                    <div class="group mt-20 rounded-xl bg-white px-6 pb-10 text-center shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
-                        <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}"
-                             class="-mt-20 mx-auto size-40 rounded-full object-cover transition duration-500 group-hover:rotate-6 group-hover:scale-110">
-                        <h3 class="mt-6 font-heading text-2xl font-bold uppercase">{{ $item->judul }}</h3>
-                        <p class="mt-4 text-sm leading-6">{{ $item->deskripsi }}</p>
+            <div class="container-site relative">
+                <div class="relative" data-carousel>
+                    <div data-carousel-track
+                         class="-mx-2 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth scroll-px-2 px-2 pb-8 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto">
+                        @foreach ($fitur as $item)
+                            <div class="group w-64 shrink-0 snap-start rounded-xl bg-white px-6 pb-10 text-center shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl sm:w-72 lg:w-[calc((100%-4.5rem)/4)]">
+                                <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" draggable="false"
+                                     class="-mt-20 mx-auto size-40 select-none rounded-full object-cover transition duration-500 group-hover:rotate-6 group-hover:scale-110">
+                                <h3 class="mt-6 font-heading text-2xl font-bold uppercase">{{ $item->judul }}</h3>
+                                <p class="mt-4 text-sm leading-6">{{ $item->deskripsi }}</p>
+                            </div>
+                        @endforeach
                     </div>
-                @endforeach
+
+                    {{-- Panah: tampil otomatis hanya jika ada kartu yang tersembunyi (diatur app.js) --}}
+                    <button type="button" data-carousel-prev aria-label="Sebelumnya"
+                            class="absolute left-0 top-[58%] z-10 hidden size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white shadow-lg transition hover:scale-110 disabled:pointer-events-none disabled:opacity-0 sm:data-[show=true]:grid">
+                        <x-heroicon-s-chevron-left class="size-5" />
+                    </button>
+                    <button type="button" data-carousel-next aria-label="Berikutnya"
+                            class="absolute right-0 top-[58%] z-10 hidden size-12 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full bg-white shadow-lg transition hover:scale-110 disabled:pointer-events-none disabled:opacity-0 sm:data-[show=true]:grid">
+                        <x-heroicon-s-chevron-right class="size-5" />
+                    </button>
+                </div>
             </div>
         </section>
     @endif

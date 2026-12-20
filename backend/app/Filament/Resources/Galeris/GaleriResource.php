@@ -13,12 +13,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class GaleriResource extends Resource
 {
     protected static ?string $model = Galeri::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
     protected static ?string $recordTitleAttribute = 'judul';
 
@@ -27,6 +28,8 @@ class GaleriResource extends Resource
     protected static ?string $pluralModelLabel = 'Galeri';
     
     protected static ?int $navigationSort = 2;
+
+    protected static string | UnitEnum | null $navigationGroup = 'Konten';
 
     public static function form(Schema $schema): Schema
     {

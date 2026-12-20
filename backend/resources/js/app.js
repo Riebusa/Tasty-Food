@@ -197,6 +197,80 @@ $$('[data-slider]').forEach((root) => {
     start();
 });
 
+/* ============ Deretan menu di Home: panah + geser ============ */
+$$('[data-carousel]').forEach((root) => {
+    const track = $('[data-carousel-track]', root);
+    const prev = $('[data-carousel-prev]', root);
+    const next = $('[data-carousel-next]', root);
+
+    if (!track) return;
+
+    const perilaku = reduceMotion ? 'auto' : 'smooth';
+
+    // Lebar satu kartu + jarak antarkartu
+    const langkah = () => {
+        const kartu = track.firstElementChild;
+        if (!kartu) return track.clientWidth;
+
+        const jarak = parseFloat(getComputedStyle(track).columnGap) || 0;
+
+        return kartu.getBoundingClientRect().width + jarak;
+    };
+
+    // Banyak kartu yang digeser per klik panah (minimal 1)
+    const perKlik = () => Math.max(1, Math.round(track.clientWidth / langkah()) - 1);
+
+    // Tampilkan panah hanya jika ada kartu yang tersembunyi; matikan di ujung
+    const perbarui = () => {
+        const sisa = track.scrollWidth - track.clientWidth;
+        const adaSisa = sisa > 2;
+
+        [prev, next].forEach((tombol) => {
+            if (tombol) tombol.dataset.show = String(adaSisa);
+        });
+
+        if (prev) prev.disabled = track.scrollLeft <= 1;
+        if (next) next.disabled = track.scrollLeft >= sisa - 1;
+    };
+
+    prev?.addEventListener('click', () => track.scrollBy({ left: -langkah() * perKlik(), behavior: perilaku }));
+    next?.addEventListener('click', () => track.scrollBy({ left: langkah() * perKlik(), behavior: perilaku }));
+
+    track.addEventListener('scroll', () => requestAnimationFrame(perbarui), { passive: true });
+    window.addEventListener('resize', perbarui);
+    window.addEventListener('load', perbarui);
+    perbarui();
+
+    // Geser dengan menahan klik mouse (di layar sentuh sudah bisa di-swipe)
+    let menahan = false;
+    let mulaiX = 0;
+    let mulaiScroll = 0;
+
+    track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') return;
+
+        menahan = true;
+        mulaiX = e.clientX;
+        mulaiScroll = track.scrollLeft;
+        track.classList.replace('cursor-grab', 'cursor-grabbing');
+        track.style.scrollSnapType = 'none';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!menahan) return;
+
+        track.scrollTo({ left: mulaiScroll - (e.clientX - mulaiX), behavior: 'instant' });
+    });
+
+    window.addEventListener('pointerup', () => {
+        if (!menahan) return;
+
+        menahan = false;
+        track.classList.replace('cursor-grabbing', 'cursor-grab');
+        track.style.scrollSnapType = '';
+    });
+});
+
 /* ============ Lightbox foto galeri ============ */
 const fotoGrid = $$('img.aspect-square');
 const fotoSlider = $$('[data-slider-track] img');
@@ -275,10 +349,10 @@ if (fotoGrid.length || fotoSlider.length) {
         if (e.key === 'ArrowRight') show(current + 1);
     });
 
-    let mulaiX = 0;
-    overlay.addEventListener('touchstart', (e) => (mulaiX = e.changedTouches[0].clientX), { passive: true });
+    let mulaiTouchX = 0;
+    overlay.addEventListener('touchstart', (e) => (mulaiTouchX = e.changedTouches[0].clientX), { passive: true });
     overlay.addEventListener('touchend', (e) => {
-        const selisih = e.changedTouches[0].clientX - mulaiX;
+        const selisih = e.changedTouches[0].clientX - mulaiTouchX;
         if (Math.abs(selisih) > 50) show(current + (selisih < 0 ? 1 : -1));
     });
 }
