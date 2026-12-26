@@ -21,6 +21,7 @@ class BeritaForm
         return $schema
             ->columns(3)
             ->components([
+                // ===== Kolom kiri: isi berita =====
                 Group::make([
                     Section::make('Isi berita')
                         ->icon('heroicon-o-document-text')
@@ -28,6 +29,7 @@ class BeritaForm
                             TextInput::make('judul')
                                 ->label('Judul')
                                 ->placeholder('Contoh: Apa Saja Makanan Khas Nusantara?')
+                                ->helperText('Judul wajib diisi, termasuk untuk draf.')
                                 ->required()
                                 ->maxLength(255)
                                 ->live(onBlur: true)
@@ -46,36 +48,52 @@ class BeritaForm
 
                             Textarea::make('ringkasan')
                                 ->label('Ringkasan')
-                                ->helperText('Tampil di kartu berita. Cukup 1–2 kalimat.')
-                                ->required()
+                                ->helperText('Tampil di kartu berita (1–2 kalimat). Wajib saat diterbitkan, boleh kosong untuk draf.')
+                                ->required(fn (Get $get): bool => (bool) $get('is_terbit'))
                                 ->rows(3)
                                 ->maxLength(500),
 
                             Textarea::make('isi')
                                 ->label('Isi berita')
-                                ->helperText('Tekan Enter dua kali untuk membuat paragraf baru.')
-                                ->required()
+                                ->helperText('Tekan Enter dua kali untuk membuat paragraf baru. Wajib saat diterbitkan, boleh kosong untuk draf.')
+                                ->required(fn (Get $get): bool => (bool) $get('is_terbit'))
                                 ->rows(14),
                         ]),
                 ])->columnSpan(['lg' => 2]),
 
+                // ===== Kolom kanan: publikasi, headline, gambar =====
                 Group::make([
                     Section::make('Publikasi')
                         ->icon('heroicon-o-rocket-launch')
                         ->schema([
                             Toggle::make('is_terbit')
                                 ->label('Terbitkan')
-                                ->default(true),
-
-                            Toggle::make('is_utama')
-                                ->label('Berita utama')
-                                ->helperText('Tampil besar di Home dan halaman Berita.'),
+                                ->helperText('Matikan untuk menyimpan sebagai draf (tidak tampil di website).')
+                                ->default(true)
+                                ->live(),
 
                             DateTimePicker::make('diterbitkan_pada')
                                 ->label('Tanggal terbit')
+                                ->helperText('Isi tanggal mendatang untuk menjadwalkan: berita tampil otomatis saat tanggalnya tiba.')
                                 ->default(now())
                                 ->native(false)
                                 ->seconds(false),
+                        ]),
+
+                    Section::make('Headline')
+                        ->icon('heroicon-o-star')
+                        ->description('Berita yang tampil besar di Home dan halaman Berita.')
+                        ->schema([
+                            Toggle::make('is_utama')
+                                ->label('Jadikan headline')
+                                ->helperText('Hanya satu berita yang bisa jadi headline. Memilih ini otomatis melepas headline sebelumnya.')
+                                ->live()
+                                ->afterStateUpdated(function (bool $state, Set $set): void {
+                                    // Headline harus terbit agar tampil di website
+                                    if ($state) {
+                                        $set('is_terbit', true);
+                                    }
+                                }),
                         ]),
 
                     Section::make('Gambar')
