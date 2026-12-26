@@ -28,7 +28,7 @@ class BeritaForm
                         ->schema([
                             TextInput::make('judul')
                                 ->label('Judul')
-                                ->placeholder('Contoh: Apa Saja Makanan Khas Nusantara?')
+                                ->placeholder('Contoh: Mengenal Batagor, Jajanan Khas Bandung')
                                 ->helperText('Judul wajib diisi, termasuk untuk draf.')
                                 ->required()
                                 ->maxLength(255)

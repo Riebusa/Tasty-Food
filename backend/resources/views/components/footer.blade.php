@@ -20,24 +20,25 @@
         </div>
 
         <div>
-            <h4 class="text-xl font-semibold">Useful links</h4>
+            <h4 class="text-xl font-semibold">Jelajahi</h4>
             <ul class="mt-6 space-y-4 text-sm font-medium">
                 <li><a href="{{ route('home') }}">Home</a></li>
+                <li><a href="{{ route('tentang') }}">Tentang Kami</a></li>
                 <li><a href="{{ route('berita') }}">Berita</a></li>
                 <li><a href="{{ route('galeri') }}">Galeri</a></li>
             </ul>
         </div>
 
         <div>
-            <h4 class="text-xl font-semibold">Perusahaan</h4>
+            <h4 class="text-xl font-semibold">Bantuan</h4>
             <ul class="mt-6 space-y-4 text-sm font-medium">
-                <li><a href="{{ route('tentang') }}">Tentang Kami</a></li>
-                <li><a href="{{ route('kontak') }}">Kontak Kami</a></li>
+                <li><a href="{{ route('kontak') }}">Kirim Pesan</a></li>
+                <li><a href="mailto:{{ Pengaturan::get('kontak_email') }}">Email Kami</a></li>
             </ul>
         </div>
 
         <div>
-            <h4 class="text-xl font-semibold">Contact Info</h4>
+            <h4 class="text-xl font-semibold">Hubungi Kami</h4>
             <ul class="mt-6 space-y-4 text-sm font-medium">
                 <li class="flex items-center gap-3">
                     <x-heroicon-s-envelope class="size-5 shrink-0" /> {{ Pengaturan::get('kontak_email') }}
@@ -53,6 +54,6 @@
     </div>
 
     <p class="pb-10 text-center text-xs text-white/70">
-        Copyright &copy;{{ date('Y') }} All rights reserved
+        Copyright &copy;{{ date('Y') }} Tasty Food. All rights reserved.
     </p>
 </footer>

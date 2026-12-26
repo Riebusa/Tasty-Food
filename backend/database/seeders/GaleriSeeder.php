@@ -12,15 +12,32 @@ class GaleriSeeder extends Seeder
 
     public function run(): void
     {
+        $judul = [
+            'Batagor',
+            'Siomay Bandung',
+            'Mi Kocok',
+            'Seblak',
+            'Surabi Kinca',
+            'Colenak',
+            'Nasi Timbel',
+            'Cireng',
+            'Cilok',
+            'Karedok',
+            'Peuyeum',
+            'Kopi Priangan',
+        ];
+
         Galeri::truncate();
 
-        foreach (range(1, 12) as $i) {
+        foreach ($judul as $i => $nama) {
+            $nomor = $i + 1;
+
             Galeri::create([
-                'judul' => "Galeri {$i}",
-                'gambar' => $this->salin("galeri-{$i}.jpg", 'galeri'),
-                'urutan' => $i,
-                'is_slider' => $i <= 5,   // 5 foto pertama masuk slider
-                'is_home' => $i <= 6,     // 6 foto pertama tampil di Home
+                'judul' => $nama,
+                'gambar' => $this->salin("galeri-{$nomor}.jpg", 'galeri'),
+                'urutan' => $nomor,
+                'is_slider' => $nomor <= 5,
+                'is_home' => $nomor <= 6,
             ]);
         }
     }
