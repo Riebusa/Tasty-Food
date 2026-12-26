@@ -12,6 +12,9 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\Layout\Split;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
@@ -35,47 +38,85 @@ class BeritasTable
                 ->orderByDesc('diterbitkan_pada')
                 ->orderByDesc('id'))
             ->columns([
-                TextColumn::make('judul')
-                    ->label('Judul berita')
-                    ->searchable()
-                    ->weight(FontWeight::SemiBold)
-                    ->wrap(),
+                Stack::make([
+                    // Gambar: tinggi seragam, terpotong rapi; placeholder jika belum ada gambar
+                    ImageColumn::make('gambar')
+                        ->label('Gambar')
+                        ->disk('public')
+                        ->defaultImageUrl(url('images/placeholder.svg'))
+                        ->imageWidth('100%')
+                        ->imageHeight(180),
 
-                // Label kecil: hanya muncul untuk headline
-                TextColumn::make('headline')
-                    ->label('')
-                    ->state(fn (Berita $record): ?string => $record->is_utama ? 'Headline' : null)
-                    ->badge()
-                    ->icon(fn (?string $state): ?string => $state ? 'heroicon-s-star' : null)
-                    ->color('warning'),
+                    // Judul maksimal 2 baris, tinggi minimal dijaga agar kartu sejajar
+                    TextColumn::make('judul')
+                        ->label('Judul berita')
+                        ->searchable()
+                        ->weight(FontWeight::Bold)
+                        ->lineClamp(2)
+                        ->extraAttributes(['style' => 'min-height: 3rem;']),
 
-                // Terbit: tanggal terbit (atau "Terjadwal"). Draf: kapan terakhir diedit.
-                TextColumn::make('tanggal')
-                    ->label('Tanggal')
-                    ->state(function (Berita $record): string {
-                        if (! $record->is_terbit) {
-                            return 'Draf · diubah '.$record->updated_at->diffForHumans();
-                        }
+                    // Label: Headline (jika ada) + status
+                    Split::make([
+                        TextColumn::make('headline')
+                            ->state(fn (Berita $record): ?string => $record->is_utama ? 'Headline' : null)
+                            ->badge()
+                            ->icon('heroicon-s-star')
+                            ->color('warning')
+                            ->grow(false),
 
-                        $tanggal = $record->diterbitkan_pada ?? $record->created_at;
+                        TextColumn::make('status')
+                            ->state(function (Berita $record): string {
+                                if (! $record->is_terbit) {
+                                    return 'Draf';
+                                }
 
-                        return ($tanggal->isFuture() ? 'Terjadwal · ' : '').$tanggal->translatedFormat('d M Y');
-                    })
-                    ->color('gray'),
+                                $tanggal = $record->diterbitkan_pada ?? $record->created_at;
 
-                // Saklar diterbitkan / draf
-                ToggleColumn::make('is_terbit')
-                    ->label('Terbit')
-                    ->disabled(fn (Berita $record): bool => ! $record->is_terbit && ! self::lengkap($record))
-                    ->tooltip(fn (Berita $record): ?string => ! $record->is_terbit && ! self::lengkap($record)
-                        ? 'Lengkapi ringkasan dan isi dulu sebelum menerbitkan'
-                        : null)
-                    ->afterStateUpdated(function (Berita $record, bool $state): void {
-                        // Headline yang dijadikan draf tidak lagi jadi headline
-                        if (! $state && $record->is_utama) {
-                            $record->update(['is_utama' => false]);
-                        }
-                    }),
+                                return $tanggal->isFuture() ? 'Terjadwal' : 'Terbit';
+                            })
+                            ->badge()
+                            ->color(fn (string $state): string => match ($state) {
+                                'Terbit' => 'success',
+                                'Terjadwal' => 'info',
+                                default => 'gray',
+                            })
+                            ->grow(false),
+                    ]),
+
+                    // Tanggal terbit, jadwal tayang, atau kapan draf terakhir diedit
+                    TextColumn::make('tanggal')
+                        ->state(function (Berita $record): string {
+                            if (! $record->is_terbit) {
+                                return 'Diubah '.$record->updated_at->diffForHumans();
+                            }
+
+                            $tanggal = $record->diterbitkan_pada ?? $record->created_at;
+
+                            return $tanggal->isFuture()
+                                ? 'Tayang '.$tanggal->translatedFormat('d M Y, H:i')
+                                : $tanggal->translatedFormat('d M Y');
+                        })
+                        ->icon('heroicon-m-calendar-days')
+                        ->color('gray'),
+
+                    // Saklar diterbitkan / draf
+                    ToggleColumn::make('is_terbit')
+                        ->label('Terbit')
+                        ->disabled(fn (Berita $record): bool => ! $record->is_terbit && ! self::lengkap($record))
+                        ->tooltip(fn (Berita $record): ?string => ! $record->is_terbit && ! self::lengkap($record)
+                            ? 'Lengkapi ringkasan dan isi dulu sebelum menerbitkan'
+                            : null)
+                        ->afterStateUpdated(function (Berita $record, bool $state): void {
+                            // Headline yang dijadikan draf tidak lagi jadi headline
+                            if (! $state && $record->is_utama) {
+                                $record->update(['is_utama' => false]);
+                            }
+                        }),
+                ])->space(2),
+            ])
+            ->contentGrid([
+                'md' => 2,
+                'xl' => 3,
             ])
             ->recordActions([
                 Action::make('jadikanHeadline')
@@ -151,8 +192,8 @@ class BeritasTable
                     DeleteBulkAction::make(),
                 ]),
             ])
-            ->striped()
-            ->paginated([10, 25, 50])
+            ->paginated([12, 24, 48])
+            ->defaultPaginationPageOption(12)
             ->emptyStateHeading('Belum ada berita')
             ->emptyStateDescription('Klik "Tulis berita" di kanan atas untuk membuat berita pertama.')
             ->emptyStateIcon('heroicon-o-newspaper');
