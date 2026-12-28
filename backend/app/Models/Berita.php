@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasGambarUrl;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Berita extends Model
@@ -30,8 +31,8 @@ class Berita extends Model
 
     protected static function booted(): void
     {
-        // Buat slug otomatis dari judul jika kosong, dan pastikan unik
         static::saving(function (Berita $berita) {
+            // Buat slug otomatis dari judul jika kosong, dan pastikan unik
             if (blank($berita->slug)) {
                 $dasar = Str::slug($berita->judul);
                 $slug = $dasar;
@@ -42,6 +43,11 @@ class Berita extends Model
                 }
 
                 $berita->slug = $slug;
+            }
+
+            // Draf tidak boleh menjadi headline
+            if ($berita->is_terbit === false) {
+                $berita->is_utama = false;
             }
         });
 
@@ -66,6 +72,22 @@ class Berita extends Model
         return Attribute::make(set: fn (?string $value) => $value ?? '');
     }
 
+    /** Status berita: draf, terjadwal, atau terbit. */
+    protected function status(): Attribute
+    {
+        return Attribute::get(function (): string {
+            if (! $this->is_terbit) {
+                return 'draf';
+            }
+
+            if ($this->diterbitkan_pada && $this->diterbitkan_pada->isFuture()) {
+                return 'terjadwal';
+            }
+
+            return 'terbit';
+        });
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -75,5 +97,60 @@ class Berita extends Model
     {
         return $query->where('is_terbit', true)
             ->where(fn ($q) => $q->whereNull('diterbitkan_pada')->orWhere('diterbitkan_pada', '<=', now()));
+    }
+
+    /** Berita siap terbit jika ringkasan dan isi sudah terisi. */
+    public function sudahLengkap(): bool
+    {
+        return filled($this->ringkasan) && filled($this->isi);
+    }
+
+    /** Terbitkan berita. Mengembalikan false (tanpa mengubah apa pun) jika belum lengkap. */
+    public function terbitkan(): bool
+    {
+        if (! $this->sudahLengkap()) {
+            return false;
+        }
+
+        $this->update(['is_terbit' => true]);
+
+        return true;
+    }
+
+    /** Jadikan draf (sekaligus melepas headline). */
+    public function jadikanDraf(): bool
+    {
+        $this->update(['is_terbit' => false, 'is_utama' => false]);
+
+        return true;
+    }
+
+    /** Jadikan headline (otomatis terbit). Mengembalikan false jika belum lengkap. */
+    public function jadikanHeadline(): bool
+    {
+        if (! $this->sudahLengkap()) {
+            return false;
+        }
+
+        $this->update(['is_utama' => true, 'is_terbit' => true]);
+
+        return true;
+    }
+
+    public function lepasHeadline(): bool
+    {
+        $this->update(['is_utama' => false]);
+
+        return true;
+    }
+
+    /** Hapus file gambar dari penyimpanan jika tidak ada berita lain yang memakainya. */
+    public function hapusFileJikaTidakDipakai(?string $path): void
+    {
+        if (blank($path) || static::where('gambar', $path)->exists()) {
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
     }
 }

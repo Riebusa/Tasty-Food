@@ -27,3 +27,5 @@ Route::prefix('v1')
             ->middleware('throttle:api-kontak')
             ->name('kontak.store');
     });
+
+require __DIR__.'/api_admin.php';
